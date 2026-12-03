@@ -1,10 +1,12 @@
-# Micropolis
+# HDMicropolis
 
 **Open source city simulation, based on the original SimCity Classic by Will Wright.**
 
 C++ engine compiled to WebAssembly. Runs in any browser. Runs headless in Node.js. SvelteKit frontend with WebGL tile rendering. CLI tools for city file analysis and editing.
 
-**Live demo:** [micropolisweb.com](https://micropolisweb.com)
+**HDMicropolis is a fork of [SimHacker/MicropolisCore](https://github.com/SimHacker/MicropolisCore)** (the project behind [micropolisweb.com](https://micropolisweb.com)), with 4x xBRZ-upscaled HD tiles/sprites, a restyled classic UI, new gameplay panels (City Hall, City Evaluation, History Graphs, Zoom overlays), mobile touch support, and various engine/sprite bug fixes layered on top.
+
+**Live demo (upstream project, not this fork):** [micropolisweb.com](https://micropolisweb.com)
 
 **Video demos:**
 - [Micropolis Web Demo 1](https://www.youtube.com/watch?v=wlHGfNlE8Os) (how the engine and UI work)
@@ -20,7 +22,7 @@ The name "Micropolis" was the original working title Will Wright suggested. EA g
 
 At the time, "Micropolis" was also the name of a hard disk drive manufacturer. They eventually changed names and went out of business, but the company was recently restructured as [Micropolis GmbH](https://www.micropolis.com). The owner is an old school hacker who was generous enough to grant the [Micropolis Public Name License](MicropolisPublicNameLicense.md), which allows the game to use the name Micropolis under reasonable conditions. Many thanks to Micropolis GmbH for this courtesy -- check out their [BBS primer](https://www.micropolis.com/micropolis-bbs-primer), [robotics primer](https://www.micropolis.com/micropolis-robotics-primer), and [data storage primer](https://www.micropolis.com/micropolis-data-storage-primer).
 
-This repo, MicropolisCore, is the C++ simulation engine extracted from the full [micropolis repo](https://github.com/SimHacker/micropolis), stripped down, cleaned up, compiled to WebAssembly with Emscripten/Embind, and wrapped in a modern SvelteKit web application.
+[MicropolisCore](https://github.com/SimHacker/MicropolisCore), which this repo forks, is the C++ simulation engine extracted from the full [micropolis repo](https://github.com/SimHacker/micropolis), stripped down, cleaned up, compiled to WebAssembly with Emscripten/Embind, and wrapped in a modern SvelteKit web application.
 
 ## Architecture
 
