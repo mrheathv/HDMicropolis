@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { toolState } from '$lib/ToolState.svelte';
+	import { tileCategoryLabel, statusLevelLabel } from '$lib/zoneStatusLabels';
 
 	const zs = $derived(micropolisReactive.zoneStatus);
 	const show = $derived(zs.visible && toolState.activeToolId === 'query');
@@ -20,27 +21,27 @@
 		<dl class="zone-stats">
 			<div class="stat">
 				<dt>Category</dt>
-				<dd>{zs.tileCategory}</dd>
+				<dd>{tileCategoryLabel(zs.tileCategory)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Density</dt>
-				<dd>{zs.populationDensity}</dd>
+				<dd>{statusLevelLabel(zs.populationDensity)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Land value</dt>
-				<dd>{zs.landValue}</dd>
+				<dd>{statusLevelLabel(zs.landValue)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Crime</dt>
-				<dd>{zs.crimeRate}</dd>
+				<dd>{statusLevelLabel(zs.crimeRate)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Pollution</dt>
-				<dd>{zs.pollution}</dd>
+				<dd>{statusLevelLabel(zs.pollution)}</dd>
 			</div>
 			<div class="stat">
 				<dt>Growth</dt>
-				<dd>{zs.growthRate}</dd>
+				<dd>{statusLevelLabel(zs.growthRate)}</dd>
 			</div>
 		</dl>
 	</div>
