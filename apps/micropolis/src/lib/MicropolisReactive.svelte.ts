@@ -13,6 +13,7 @@ import type { MicropolisSimulator } from './MicropolisSimulator';
 import { heapU16FromEmscriptenModule } from './wasm/heap';
 import type { ScenarioDef } from './scenarios';
 import { scenarioCityTime } from './scenarios';
+import { playEngineSound } from './soundManager.svelte';
 
 // --- Attached simulator (not exported; drives sync + optional actions) ---
 let attachedSimulator = $state<MicropolisSimulator | null>(null);
@@ -173,11 +174,11 @@ class MicropolisReactiveCallback {
 		_micropolis: Micropolis | null,
 		_callbackVal: unknown,
 		_channel: string,
-		_sound: string,
+		sound: string,
 		_x: number,
 		_y: number
 	): void {
-		/* Audio layer can subscribe later */
+		playEngineSound(sound);
 	}
 
 	newGame(_micropolis: Micropolis | null, _callbackVal: unknown): void {

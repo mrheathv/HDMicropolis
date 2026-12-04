@@ -2,10 +2,12 @@
 	import { onMount } from 'svelte';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { cityHallState } from '$lib/CityHallState.svelte';
+	import { isSoundEnabled, setSoundEnabled } from '$lib/soundManager.svelte';
 
 	const open = $derived(cityHallState.open);
 	const taxRate = $derived(micropolisReactive.cityTax);
 	const gameLevel = $derived(micropolisReactive.gameLevel);
+	const soundOn = $derived(isSoundEnabled());
 
 	const DIFFICULTY_LABELS = ['Easy', 'Medium', 'Hard'];
 
@@ -33,6 +35,11 @@
 	function toggleAutoBulldoze(event: Event) {
 		const checked = (event.target as HTMLInputElement).checked;
 		micropolisReactive.poke.setAutoBulldoze(checked);
+	}
+
+	function toggleSound(event: Event) {
+		const checked = (event.target as HTMLInputElement).checked;
+		setSoundEnabled(checked);
 	}
 
 	onMount(() => {
@@ -108,6 +115,13 @@
 						onchange={toggleAutoBulldoze}
 					/>
 					Auto Bulldoze (clear trees/rubble automatically, for a fee)
+				</label>
+			</section>
+
+			<section class="cityhall-section">
+				<label class="auto-budget">
+					<input type="checkbox" checked={soundOn} onchange={toggleSound} />
+					Sound effects
 				</label>
 			</section>
 		</div>
