@@ -96,32 +96,27 @@
 	}
 
 	.zone-stats {
-		display: grid;
-		grid-template-columns: repeat(6, minmax(0, 1fr));
-		gap: 0.35rem 0.75rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 1.25rem;
 		margin: 0;
 	}
 
 	.stat {
-		display: grid;
-		grid-template-columns: 1fr auto;
+		display: flex;
 		align-items: baseline;
-		gap: 0.45rem;
-		min-width: 0;
+		gap: 0.35rem;
+		white-space: nowrap;
 	}
 
 	dt {
 		margin: 0;
 		color: var(--mp-muted-text);
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
 	}
 
 	dd {
 		margin: 0;
 		font-variant-numeric: tabular-nums;
 		font-weight: 700;
-		text-align: right;
 	}
 </style>
