@@ -142,8 +142,10 @@ function createMicropolisCommands(): Command<MicropolisCommandContext>[] {
       id: 'sim.toggle-heat',
       label: 'Toggle Cellular Automata',
       icon: 'heat',
-      context: ['view', 'keyboard', 'pie-menu', 'llm'],
-      shortcut: ' ',
+      // No keyboard shortcut: bare Space is too easy to hit by accident for
+      // an effect this disruptive-looking (see run() below). Still reachable
+      // via pie-menu/LLM.
+      context: ['view', 'pie-menu', 'llm'],
       policy: { risk: 'reversible', allowLLM: true, requiresApproval: true },
       enabled: hasView,
       preview: ({ simulator }) => ({

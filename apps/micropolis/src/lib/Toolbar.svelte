@@ -96,7 +96,8 @@
 			onclick={() => citySelectState.toggle()}
 			title="{dateLabel} · {micropolisReactive.cityName || 'Micropolis'} — click to load a different city"
 		>
-			{dateLabel} · {micropolisReactive.cityName || 'Micropolis'}
+			<span class="status-date-text">{dateLabel} · {micropolisReactive.cityName || 'Micropolis'}</span>
+			<span class="status-date-chevron" aria-hidden="true">▾</span>
 		</button>
 
 		<button
@@ -351,6 +352,24 @@
 		text-align: left;
 		white-space: normal;
 		word-break: break-word;
+	}
+
+	.status-date-button {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.3rem;
+	}
+
+	.status-date-text {
+		min-width: 0;
+	}
+
+	.status-date-chevron {
+		flex: none;
+		font-size: 0.6rem;
+		line-height: 1;
+		color: var(--mp-muted-text);
 	}
 
 	.status-button-danger {
