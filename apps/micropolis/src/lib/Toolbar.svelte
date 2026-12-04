@@ -96,7 +96,7 @@
 			onclick={() => citySelectState.toggle()}
 			title="{dateLabel} · {micropolisReactive.cityName || 'Micropolis'} — click to load a different city"
 		>
-			<span class="status-date-text">{dateLabel} · {micropolisReactive.cityName || 'Micropolis'}</span>
+			<span class="status-date-text">{dateLabel} · Menu</span>
 			<span class="status-date-chevron" aria-hidden="true">▾</span>
 		</button>
 
