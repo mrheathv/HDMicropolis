@@ -11,6 +11,8 @@
 import type { EditingTool, GameLevel, Micropolis, JSCallback, ToolResult } from '../types/micropolisengine.d.js';
 import type { MicropolisSimulator } from './MicropolisSimulator';
 import { heapU16FromEmscriptenModule } from './wasm/heap';
+import type { ScenarioDef } from './scenarios';
+import { scenarioCityTime } from './scenarios';
 
 // --- Attached simulator (not exported; drives sync + optional actions) ---
 let attachedSimulator = $state<MicropolisSimulator | null>(null);
@@ -66,6 +68,15 @@ let messageImportant = $state(false);
 let messageRevision = $state(0);
 
 let budgetModalRequested = $state(false);
+
+/** The scenario currently loaded (if any), tracked client-side since the
+ *  engine's own scenario/startScenario plumbing is only driven from JS --
+ *  see scenarios.ts's doc comment. Drives the goal modal and lets
+ *  sendMessage() attribute MESSAGE_SCENARIO_WON/LOST to a specific scenario. */
+let activeScenario = $state<ScenarioDef | null>(null);
+let scenarioGoalOpen = $state(false);
+let scenarioResult = $state<{ won: boolean; scenario: ScenarioDef } | null>(null);
+let scenarioResultRevision = $state(0);
 
 export type MicropolisZoneStatus =
 	| { visible: false }
@@ -193,6 +204,17 @@ class MicropolisReactiveCallback {
 		messagePicture = picture;
 		messageImportant = important;
 		messageRevision++;
+
+		// MESSAGE_SCENARIO_WON / MESSAGE_SCENARIO_LOST (see doScenarioScore()
+		// in message.cpp). Only the lost case also gets a dedicated
+		// didLoseGame callback -- doScenarioScore() never calls a won-game
+		// equivalent (the engine's own doWinGame() is marked "may not be
+		// called" and nothing invokes it) -- so this message is the one
+		// reliable signal for both outcomes.
+		if ((index === 47 || index === 48) && activeScenario) {
+			scenarioResult = { won: index === 47, scenario: activeScenario };
+			scenarioResultRevision++;
+		}
 	}
 
 	showBudgetAndWait(_micropolis: Micropolis | null, _callbackVal: unknown): void {
@@ -573,22 +595,66 @@ export const micropolisReactive = {
 		},
 		loadCity(path: string): boolean {
 			const ok = requireMicropolis().loadCity(path);
+			activeScenario = null;
+			scenarioResult = null;
+			syncFromEngine();
+			mapRevision++;
+			return ok;
+		},
+		/**
+		 * Load a scenario city with its goal, disaster countdown and win/lose
+		 * scoring actually armed -- loadCity() alone (used by the generic
+		 * "Other maps" picker) only loads the map tiles. See scenarios.ts's
+		 * doc comment for why this replicates Micropolis::loadScenario()
+		 * (fileio.cpp) and simLoadInit()'s scenario setup (simulate.cpp) in
+		 * JS instead of calling them: loadScenario() isn't exposed to JS, but
+		 * every field it would set already is, and the per-tick code that
+		 * reads them (scenarioDisaster(), doScenarioScore()) runs
+		 * unconditionally in the compiled engine regardless of which side set
+		 * them.
+		 */
+		loadScenario(def: ScenarioDef): boolean {
+			const m = requireMicropolis();
+			const eng = attachedSimulator?.micropolisengine;
+			const ok = m.loadCity(def.file);
+			if (ok && eng) {
+				const scenario = eng.Scenario[def.key];
+				m.setFunds(def.funds);
+				m.cityTime = scenarioCityTime(def);
+				m.scenario = scenario;
+				m.disasterEvent = scenario;
+				m.disasterWait = def.disasterWaitTicks;
+				m.scoreType = scenario;
+				m.scoreWait = def.scoreWaitTicks;
+				activeScenario = def;
+				scenarioGoalOpen = true;
+				scenarioResult = null;
+			} else {
+				activeScenario = null;
+				scenarioResult = null;
+			}
 			syncFromEngine();
 			mapRevision++;
 			return ok;
 		},
 		generateSomeRandomCity(): void {
 			requireMicropolis().generateSomeRandomCity();
+			activeScenario = null;
+			scenarioResult = null;
 			syncFromEngine();
 			mapRevision++;
 		},
 		clearMap(): void {
 			requireMicropolis().clearMap();
+			activeScenario = null;
+			scenarioResult = null;
 			syncFromEngine();
 			mapRevision++;
 		},
 		generateMap(seed: number): void {
 			requireMicropolis().generateMap(seed);
+			activeScenario = null;
+			scenarioResult = null;
 			syncFromEngine();
 			mapRevision++;
 		},
@@ -677,6 +743,15 @@ export const micropolisReactive = {
 
 	clearZoneStatus(): void {
 		zoneStatus = { visible: false };
+	},
+
+	closeScenarioGoal(): void {
+		scenarioGoalOpen = false;
+	},
+
+	clearScenarioResult(): void {
+		scenarioResult = null;
+		activeScenario = null;
 	},
 
 	get attachedSimulator(): MicropolisSimulator | null {
@@ -769,6 +844,18 @@ export const micropolisReactive = {
 	},
 	get budgetModalRequested() {
 		return budgetModalRequested;
+	},
+	get activeScenario() {
+		return activeScenario;
+	},
+	get scenarioGoalOpen() {
+		return scenarioGoalOpen;
+	},
+	get scenarioResult() {
+		return scenarioResult;
+	},
+	get scenarioResultRevision() {
+		return scenarioResultRevision;
 	},
 	get zoneStatus() {
 		return zoneStatus;

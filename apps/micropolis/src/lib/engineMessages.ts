@@ -17,7 +17,9 @@ export const ENGINE_MESSAGES: Record<number, string> = {
 	25: 'Shipwreck reported!',
 	26: 'A train crashed!',
 	27: 'A helicopter crashed!',
-	29: 'Your city has gone broke!'
+	29: 'Your city has gone broke!',
+	47: "You've won the scenario!",
+	48: "You've lost the scenario."
 };
 
 export function messageText(index: number): string {

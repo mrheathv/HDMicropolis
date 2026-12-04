@@ -2,22 +2,9 @@
 	import { onMount } from 'svelte';
 	import { micropolisReactive } from '$lib/MicropolisReactive.svelte';
 	import { citySelectState } from '$lib/CitySelectState.svelte';
+	import { SCENARIOS, type ScenarioDef } from '$lib/scenarios';
 
 	const open = $derived(citySelectState.open);
-
-	// Mirrors apps/micropolis/cli/city/scenario.js's ScenarioDefaults (kept as
-	// plain data here rather than importing that module, which pulls in
-	// node:path and isn't meant for the browser bundle).
-	const SCENARIOS = [
-		{ label: 'Dullsville', year: 1900, file: '/cities/scenario_dullsville.cty' },
-		{ label: 'San Francisco', year: 1906, file: '/cities/scenario_san_francisco.cty' },
-		{ label: 'Hamburg', year: 1944, file: '/cities/scenario_hamburg.cty' },
-		{ label: 'Bern', year: 1965, file: '/cities/scenario_bern.cty' },
-		{ label: 'Tokyo', year: 1957, file: '/cities/scenario_tokyo.cty' },
-		{ label: 'Detroit', year: 1972, file: '/cities/scenario_detroit.cty' },
-		{ label: 'Boston', year: 2010, file: '/cities/scenario_boston.cty' },
-		{ label: 'Rio de Janeiro', year: 2047, file: '/cities/scenario_rio_de_janeiro.cty' }
-	];
 
 	const scenarioFiles = new Set(SCENARIOS.map((s) => s.file));
 
@@ -41,6 +28,11 @@
 
 	function load(file: string) {
 		micropolisReactive.poke.loadCity(file);
+		close();
+	}
+
+	function loadScenario(def: ScenarioDef) {
+		micropolisReactive.poke.loadScenario(def);
 		close();
 	}
 
@@ -77,7 +69,7 @@
 			<h3>Scenarios</h3>
 			<div class="city-grid">
 				{#each SCENARIOS as scenario (scenario.file)}
-					<button type="button" class="mp-button city-button" onclick={() => load(scenario.file)}>
+					<button type="button" class="mp-button city-button" onclick={() => loadScenario(scenario)}>
 						<span class="city-name">{scenario.label}</span>
 						<span class="city-year">{scenario.year}</span>
 					</button>
