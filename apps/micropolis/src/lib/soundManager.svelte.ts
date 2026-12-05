@@ -34,14 +34,14 @@ const SOUND_URLS: Record<string, string> = {
 };
 
 const STORAGE_KEY = 'micropolis-sound-enabled';
-/** Minimum gap between repeats of the same clip -- the engine can call
- *  makeSound() for the same sound several times in one tick (e.g. several
- *  tiles honking at once); without this it turns into a stutter of
- *  overlapping copies of the same clip. The old Flash UI's handle_makeSound
- *  had the same problem and solved it by deduping within a poll cycle --
- *  this does the equivalent with a time window instead, since this port has
- *  no discrete poll cycle. */
-const THROTTLE_MS = 200;
+/** Guards only against the same tick calling makeSound() for the same sound
+ *  more than once synchronously (e.g. several tiles honking at once) --
+ *  NOT against two separate, legitimate triggers a second or two apart.
+ *  Several of these clips (the explosion especially, at 5.2s) are much
+ *  longer than that gap, so overlap prevention is handled separately below
+ *  by reusing one Audio element per sound and restarting it, rather than by
+ *  trying to pick a throttle window long enough to cover every clip. */
+const THROTTLE_MS = 60;
 
 function readStoredPreference(): boolean {
 	if (typeof localStorage === 'undefined') return true;
@@ -55,6 +55,12 @@ function readStoredPreference(): boolean {
 
 let enabled = $state(readStoredPreference());
 const lastPlayedAt = new Map<string, number>();
+/** One reused element per sound name: a retrigger restarts it from the
+ *  start instead of layering a second overlapping copy on top -- without
+ *  this, two legitimate explosion triggers a couple seconds apart (well
+ *  past THROTTLE_MS, but still inside the clip's own 5.2s length) would
+ *  play simultaneously and sound like a muddy, doubled-up mess. */
+const audioElements = new Map<string, HTMLAudioElement>();
 
 export function isSoundEnabled(): boolean {
 	return enabled;
@@ -82,8 +88,13 @@ export function playEngineSound(sound: string): void {
 	if (now - (lastPlayedAt.get(sound) ?? 0) < THROTTLE_MS) return;
 	lastPlayedAt.set(sound, now);
 
-	const audio = new Audio(url);
-	audio.volume = 0.6;
+	let audio = audioElements.get(sound);
+	if (!audio) {
+		audio = new Audio(url);
+		audio.volume = 0.6;
+		audioElements.set(sound, audio);
+	}
+	audio.currentTime = 0;
 	audio.play().catch(() => {
 		/* Blocked (no user gesture yet) or unsupported -- nothing to do. */
 	});
