@@ -82,14 +82,14 @@ const SPRITE_DRAW_OFFSET: Record<number, { x: number; y: number }> = {
  * effect: the plane is always drawn rotated one compass step (45 deg)
  * ahead of the direction it's actually flying.
  *
- * Fixed here (not in the shared manifest) because airplane.json's frame
- * indices are also consumed directly by the skywriting plugin
- * (SkywritingPlugin.svelte.ts), which picks a fixed frame (2) and rotates
- * it continuously via CSS `rotate(heading)` with no baseline offset -- i.e.
- * it depends on frame 2 specifically being the atlas slot that points due
- * east (which it is, pre-shift). Reindexing the manifest to fix the engine
- * sprite would silently break that independent convention; shifting only
- * the engine-sourced frame number here keeps both working.
+ * Fixed here (not in the shared manifest) rather than by reindexing
+ * airplane.json itself: a since-removed plugin (skywriting) used to consume
+ * that manifest's frame 2 directly as "the atlas slot that points due east,"
+ * independent of this engine-frame-number convention, and reindexing the
+ * manifest would have broken that. Nothing else currently depends on the
+ * manifest's raw frame numbering, but shifting only the engine-sourced frame
+ * number here (rather than the shared manifest) is still the more robust
+ * choice if another direct manifest consumer shows up again.
  *
  * Takeoff states (engine frame 9-11, see doAirplaneSprite's TakeOff branch)
  * have no per-direction art of their own -- airplane.json has placeholder

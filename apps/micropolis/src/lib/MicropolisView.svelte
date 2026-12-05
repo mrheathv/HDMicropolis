@@ -19,7 +19,6 @@
   import ScenarioGoalModal from '$lib/ScenarioGoalModal.svelte';
   import ScenarioResultModal from '$lib/ScenarioResultModal.svelte';
   import SoftwareSpriteLayer from '$lib/sprites/SoftwareSpriteLayer.svelte';
-  import { triggerSkywriting, toggleSkywritingPilot } from '$lib/sprites/plugins/skywriting/SkywritingPlugin.svelte';
   import CursorLayer from '$lib/input/CursorLayer.svelte';
   import { tileFootprintScreenRect } from '$lib/input/viewportTileFrame';
   import { toolState } from '$lib/ToolState.svelte';
@@ -85,15 +84,6 @@
     micropolisSimulator.setPaused(false);
 
     console.log("MicropolisView: onMount:", "micropolisSimulator:", micropolisSimulator);
-
-    if (typeof window !== 'undefined') {
-      const w = window as unknown as {
-        micropolisSkywrite?: typeof triggerSkywriting;
-        micropolisSkyPilot?: () => boolean;
-      };
-      w.micropolisSkywrite = triggerSkywriting;
-      w.micropolisSkyPilot = toggleSkywritingPilot;
-    }
   });
 
   onDestroy(() => {

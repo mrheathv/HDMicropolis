@@ -9,14 +9,6 @@
 	import { allSpriteInstances } from './spriteRegistry.svelte';
 	import { syncEngineSprites } from './syncEngineSprites';
 	import { setEngineSpriteInstances } from './spriteRegistry.svelte';
-	import {
-		tickSkywriting,
-		watchSkywritingMilestones,
-		handleSkywritingKeyDown,
-		handleSkywritingKeyUp,
-		toggleSkywritingPilot,
-		isSkywritingPilot,
-	} from './plugins/skywriting/SkywritingPlugin.svelte';
 
 	interface Props {
 		getViewport: () => MapViewport | null | undefined;
@@ -40,24 +32,8 @@
 		if (m) {
 			setEngineSpriteInstances(syncEngineSprites(m, 'classic'));
 		}
-		watchSkywritingMilestones();
-		tickSkywriting();
 		applyActiveOverlay(simulator?.micropolisengine ?? null, m, overlayState.active);
 		layerView?.refresh();
-	}
-
-	function onKeyDown(e: KeyboardEvent): void {
-		if (e.key === '`' || e.key === 'F9') {
-			const on = toggleSkywritingPilot();
-			console.info(`Skywriting pilot: ${on ? 'ON' : 'OFF'} (arrows + space = smoke, type letters to paint)`);
-			e.preventDefault();
-			return;
-		}
-		if (isSkywritingPilot() && handleSkywritingKeyDown(e)) return;
-	}
-
-	function onKeyUp(e: KeyboardEvent): void {
-		if (isSkywritingPilot()) handleSkywritingKeyUp(e);
 	}
 
 	$effect(() => {
@@ -77,8 +53,6 @@
 		return () => cancelAnimationFrame(frameId);
 	});
 </script>
-
-<svelte:window onkeydown={onKeyDown} onkeyup={onKeyUp} />
 
 <div class="software-sprite-layer" aria-hidden="true">
 	{#if viewport}
