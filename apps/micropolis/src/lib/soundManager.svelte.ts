@@ -43,13 +43,18 @@ const STORAGE_KEY = 'micropolis-sound-enabled';
  *  trying to pick a throttle window long enough to cover every clip. */
 const THROTTLE_MS = 60;
 
+// Off by default -- only 8 of the engine's sounds are actually reachable
+// right now (explosions, the monster, helicopter traffic reports, ship
+// foghorn, and two interface-feedback blips), which isn't enough coverage
+// to be worth it unprompted. Still a real, working toggle: flip it on in
+// City Hall any time.
 function readStoredPreference(): boolean {
-	if (typeof localStorage === 'undefined') return true;
+	if (typeof localStorage === 'undefined') return false;
 	try {
 		const stored = localStorage.getItem(STORAGE_KEY);
-		return stored === null ? true : stored === '1';
+		return stored === null ? false : stored === '1';
 	} catch {
-		return true;
+		return false;
 	}
 }
 
