@@ -11,18 +11,13 @@
 - UI chrome restyled to the classic beveled-gray look, classic icon-art toolbar
 - Experimental WebGPU tile renderer alongside the Canvas renderer
 
-**New gameplay panels**
-- City Hall (tax rate, difficulty, Auto Budget, Auto Bulldoze, Sound effects toggle)
+**Gameplay changes**
+- City Hall (tax rate, difficulty, Auto Budget, Auto Bulldoze)
 - City Evaluation report, History Graphs window
 - Zoom/heat-map overlays (population, traffic, pollution, crime, land value, growth, power)
 - RCI demand bar-graph widget, Disasters menu, on-demand Budget with manual funding sliders
 - A real speed control, separate from Pause
-
-**Scenarios actually work now**
-- Picking a scenario (San Francisco, Tokyo, Detroit, etc.) used to just load the map file -- no goal text, no disaster, no win/lose. Now the goal intro shows on load, the scenario's disaster (earthquake, monster, meltdown, flood, firebombing) actually fires on schedule, and a real win/lose result shows after the time limit, using the engine's own scoring.
-
-**Sound**
-- `Micropolis::makeSound()` was already called by the engine (explosions, the monster, helicopter traffic reports, ship foghorn) but the web port discarded every call. Now it plays the matching classic sound effect. Off by default; toggle in City Hall.
+- Scenarios actually work now: picking one (San Francisco, Tokyo, Detroit, etc.) used to just load the map file -- no goal text, no disaster, no win/lose. Now the goal intro shows on load, the scenario's disaster (earthquake, monster, meltdown, flood, firebombing) actually fires on schedule, and a real win/lose result shows after the time limit, using the engine's own scoring.
 
 **Mobile**
 - Touch pan/pinch-zoom, collapsible sidebar menu
