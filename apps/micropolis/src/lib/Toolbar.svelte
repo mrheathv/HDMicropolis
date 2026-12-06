@@ -38,7 +38,7 @@
 	const MIN_SPEED = 0;
 	const MAX_SPEED = 8;
 	const speedLabel = $derived(`Speed ${micropolisReactive.gameSpeedIndex + 1}`);
-	const taxLabel = $derived(`Tax ${micropolisReactive.cityTax}%`);
+	const cityHallButtonLabel = $derived(`City Hall · Tax ${micropolisReactive.cityTax}%`);
 
 	function togglePause() {
 		if (micropolisReactive.simPaused) micropolisReactive.poke.resume();
@@ -127,7 +127,7 @@
 			onclick={() => cityHallState.toggle()}
 			title="Open City Hall (tax rate, difficulty)"
 		>
-			{taxLabel}
+			{cityHallButtonLabel}
 		</button>
 		<button
 			type="button"
