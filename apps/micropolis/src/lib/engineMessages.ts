@@ -1,4 +1,14 @@
-/** Advisory strings mirrored from micropolis-engine message indices (see emscripten.cpp). */
+/**
+ * Advisory strings mirrored from micropolis-engine message indices -- the
+ * complete set (see text.h's MESSAGE_* enum and its comments, and
+ * emscripten.cpp's MessageNumber bindings). Every index the engine can send
+ * via sendMessage() has an entry here, so nothing falls through to the
+ * "City message #N" fallback below anymore.
+ *
+ * A subset of these (the more dramatic ones) also has a richer title +
+ * description in noticeText.ts, shown as a popup card; this table is what
+ * the plain status bar always shows regardless.
+ */
 export const ENGINE_MESSAGES: Record<number, string> = {
 	1: 'More residential zones needed.',
 	2: 'More commercial zones needed.',
@@ -6,9 +16,19 @@ export const ENGINE_MESSAGES: Record<number, string> = {
 	4: 'More roads required.',
 	5: 'Inadequate rail system.',
 	6: 'Build a power plant.',
+	7: 'Residents demand a stadium.',
+	8: 'Industry requires a sea port.',
+	9: 'Commerce requires an airport.',
 	10: 'Pollution very high.',
 	11: 'Crime very high.',
 	12: 'Frequent traffic jams reported.',
+	13: 'Citizens demand a fire department.',
+	14: 'Citizens demand a police department.',
+	15: 'Blackouts reported. Check power map.',
+	16: 'Citizens upset. The tax rate is too high.',
+	17: 'Roads deteriorating due to lack of funds.',
+	18: 'Fire departments need funding.',
+	19: 'Police departments need funding.',
 	20: 'Fire reported!',
 	21: 'A monster has been sighted!',
 	22: 'Tornado reported!',
@@ -17,9 +37,36 @@ export const ENGINE_MESSAGES: Record<number, string> = {
 	25: 'Shipwreck reported!',
 	26: 'A train crashed!',
 	27: 'A helicopter crashed!',
+	28: 'Unemployment rate is high.',
 	29: 'Your city has gone broke!',
+	30: 'Firebombing reported!',
+	31: 'Need more parks.',
+	32: 'Explosion detected!',
+	33: 'Insufficient funds to build that.',
+	34: 'Area must be bulldozed first.',
+	35: 'Population has reached 2,000.',
+	36: 'Population has reached 10,000.',
+	37: 'Population has reached 50,000.',
+	38: 'Population has reached 100,000.',
+	39: 'Population has reached 500,000.',
+	40: 'Brownouts -- build another power plant.',
+	41: 'Heavy traffic reported.',
+	42: 'Flooding reported!',
+	43: 'A nuclear meltdown has occurred!',
+	44: "They're rioting in the streets!",
+	45: 'Started a new city.',
+	46: 'Restored a saved city.',
 	47: "You've won the scenario!",
-	48: "You've lost the scenario."
+	48: "You've lost the scenario.",
+	49: 'About Micropolis.',
+	50: 'Dullsville scenario.',
+	51: 'San Francisco scenario.',
+	52: 'Hamburg scenario.',
+	53: 'Bern scenario.',
+	54: 'Tokyo scenario.',
+	55: 'Detroit scenario.',
+	56: 'Boston scenario.',
+	57: 'Rio de Janeiro scenario.',
 };
 
 export function messageText(index: number): string {

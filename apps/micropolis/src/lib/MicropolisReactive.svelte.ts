@@ -127,6 +127,35 @@ function syncFromEngine(): void {
  */
 let mapPanHandler = $state<((x: number, y: number) => void) | null>(null);
 
+/**
+ * Shared by the engine's own sendMessage callback below and by
+ * poke.reportToolMessage() -- the latter is for feedback the engine itself
+ * would send via toolDown() (NOT_ENOUGH_FUNDS/BULLDOZE_AREA_FIRST) if that
+ * function were bound to JS, which it isn't; the frontend calls doTool()
+ * directly and gets just a ToolResult code back. Routing both through this
+ * one function means tool-placement feedback shows in the same message bar
+ * as everything else, instead of a separate UI element.
+ */
+function applyEngineMessage(index: number, x: number, y: number, picture: boolean, important: boolean): void {
+	messageIndex = index;
+	messageX = x;
+	messageY = y;
+	messagePicture = picture;
+	messageImportant = important;
+	messageRevision++;
+
+	// MESSAGE_SCENARIO_WON / MESSAGE_SCENARIO_LOST (see doScenarioScore()
+	// in message.cpp). Only the lost case also gets a dedicated
+	// didLoseGame callback -- doScenarioScore() never calls a won-game
+	// equivalent (the engine's own doWinGame() is marked "may not be
+	// called" and nothing invokes it) -- so this message is the one
+	// reliable signal for both outcomes.
+	if ((index === 47 || index === 48) && activeScenario) {
+		scenarioResult = { won: index === 47, scenario: activeScenario };
+		scenarioResultRevision++;
+	}
+}
+
 class MicropolisReactiveCallback {
 	autoGoto(_micropolis: Micropolis | null, _callbackVal: unknown, x: number, y: number, _message: string): void {
 		mapPanHandler?.(x, y);
@@ -199,23 +228,7 @@ class MicropolisReactiveCallback {
 		picture: boolean,
 		important: boolean
 	): void {
-		messageIndex = index;
-		messageX = x;
-		messageY = y;
-		messagePicture = picture;
-		messageImportant = important;
-		messageRevision++;
-
-		// MESSAGE_SCENARIO_WON / MESSAGE_SCENARIO_LOST (see doScenarioScore()
-		// in message.cpp). Only the lost case also gets a dedicated
-		// didLoseGame callback -- doScenarioScore() never calls a won-game
-		// equivalent (the engine's own doWinGame() is marked "may not be
-		// called" and nothing invokes it) -- so this message is the one
-		// reliable signal for both outcomes.
-		if ((index === 47 || index === 48) && activeScenario) {
-			scenarioResult = { won: index === 47, scenario: activeScenario };
-			scenarioResultRevision++;
-		}
+		applyEngineMessage(index, x, y, picture, important);
 	}
 
 	showBudgetAndWait(_micropolis: Micropolis | null, _callbackVal: unknown): void {
@@ -593,6 +606,18 @@ export const micropolisReactive = {
 			const r = requireMicropolis().doTool(tool, x, y);
 			mapRevision++;
 			return r;
+		},
+		/**
+		 * Mirrors what Micropolis::toolDown() (tool.cpp) would send for a
+		 * failed placement -- NOT_ENOUGH_FUNDS (33) or BULLDOZE_AREA_FIRST
+		 * (34) -- if that function were bound to JS; it isn't, so the
+		 * frontend calls doTool() directly and has to report this itself.
+		 * Routes through the same message bar as every other engine message
+		 * (picture=false, important=true, matching toolDown()'s own call)
+		 * instead of a separate UI element.
+		 */
+		reportToolMessage(index: number, x: number, y: number): void {
+			applyEngineMessage(index, x, y, false, true);
 		},
 		loadCity(path: string): boolean {
 			const ok = requireMicropolis().loadCity(path);

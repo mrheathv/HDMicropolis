@@ -523,15 +523,28 @@
     }
   }
 
-  function toolResultMessage(result: { value: number } | number): string | null {
+  // Message indices Micropolis::toolDown() (tool.cpp) would send for these
+  // two ToolResults, if that function were bound to JS -- see
+  // poke.reportToolMessage()'s doc comment.
+  const MESSAGE_NOT_ENOUGH_FUNDS = 33;
+  const MESSAGE_BULLDOZE_AREA_FIRST = 34;
+
+  function reportToolResult(result: { value: number } | number, tileX: number, tileY: number): void {
     const eng = micropolisSimulator?.micropolisengine;
-    if (!eng) return null;
+    if (!eng) return;
     const v = typeof result === 'number' ? result : result.value;
     const tr = eng.ToolResult;
-    if (v === tr.TOOLRESULT_NO_MONEY.value) return 'Insufficient funds';
-    if (v === tr.TOOLRESULT_NEED_BULLDOZE.value) return 'Bulldoze first';
-    if (v === tr.TOOLRESULT_FAILED.value) return 'Cannot build here';
-    return null;
+    if (v === tr.TOOLRESULT_NO_MONEY.value) {
+      micropolisReactive.poke.reportToolMessage(MESSAGE_NOT_ENOUGH_FUNDS, tileX, tileY);
+    } else if (v === tr.TOOLRESULT_NEED_BULLDOZE.value) {
+      micropolisReactive.poke.reportToolMessage(MESSAGE_BULLDOZE_AREA_FIRST, tileX, tileY);
+    } else if (v === tr.TOOLRESULT_FAILED.value) {
+      // No dedicated engine message for a plain failure (toolDown() does
+      // nothing for this case either) -- keep the quieter sidebar hint.
+      toolState.setLastToolFeedback('Cannot build here');
+      return;
+    }
+    toolState.setLastToolFeedback(null);
   }
 
   function applyToolAt(tx: number, ty: number): void {
@@ -545,8 +558,7 @@
 
     const tool = resolveEditingTool(eng, toolState.activeToolId);
     const result = micropolisReactive.poke.doTool(tool, tileX, tileY);
-    const feedback = toolResultMessage(result as { value: number });
-    toolState.setLastToolFeedback(feedback);
+    reportToolResult(result as { value: number }, tileX, tileY);
     micropolisSimulator.render();
   }
 
