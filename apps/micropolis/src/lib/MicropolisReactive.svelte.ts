@@ -663,8 +663,27 @@ export const micropolisReactive = {
 			mapRevision++;
 			return ok;
 		},
-		generateSomeRandomCity(): void {
-			requireMicropolis().generateSomeRandomCity();
+		/**
+		 * Mirrors Micropolis::setGameLevelFunds() (utilities.cpp): Easy/Medium/
+		 * Hard start with $20,000/$10,000/$5,000 respectively. That function
+		 * isn't bound to JS -- only the simpler setGameLevel() is, which just
+		 * changes difficulty mechanics and never touches funds -- and
+		 * generateSomeRandomCity() itself never calls setFunds() at all, so a
+		 * random city previously just kept whatever funds you already had.
+		 * level is an index into GAME_LEVELS/GAME_LEVEL_FUNDS (0=Easy,
+		 * 1=Medium, 2=Hard), defaulting to Easy to match simInit()'s own
+		 * default game level.
+		 */
+		generateSomeRandomCity(level: 0 | 1 | 2 = 0): void {
+			const GAME_LEVEL_FUNDS = [20000, 10000, 5000];
+			const m = requireMicropolis();
+			const eng = attachedSimulator?.micropolisengine;
+			m.generateSomeRandomCity();
+			if (eng) {
+				const GAME_LEVELS = [eng.GameLevel.LEVEL_EASY, eng.GameLevel.LEVEL_MEDIUM, eng.GameLevel.LEVEL_HARD];
+				m.setGameLevel(GAME_LEVELS[level]);
+			}
+			m.setFunds(GAME_LEVEL_FUNDS[level]);
 			activeScenario = null;
 			scenarioResult = null;
 			syncFromEngine();

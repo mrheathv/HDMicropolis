@@ -36,8 +36,14 @@
 		close();
 	}
 
-	function randomCity() {
-		micropolisReactive.poke.generateSomeRandomCity();
+	const DIFFICULTIES: Array<{ level: 0 | 1 | 2; label: string; funds: number }> = [
+		{ level: 0, label: 'Easy', funds: 20000 },
+		{ level: 1, label: 'Medium', funds: 10000 },
+		{ level: 2, label: 'Hard', funds: 5000 },
+	];
+
+	function randomCity(level: 0 | 1 | 2) {
+		micropolisReactive.poke.generateSomeRandomCity(level);
 		close();
 	}
 
@@ -64,7 +70,15 @@
 		</header>
 
 		<div class="mp-window-body cityselect-body">
-			<button type="button" class="mp-button random-button" onclick={randomCity}>🎲 Random new city</button>
+			<h3>Random new city</h3>
+			<div class="difficulty-grid">
+				{#each DIFFICULTIES as diff (diff.level)}
+					<button type="button" class="mp-button difficulty-button" onclick={() => randomCity(diff.level)}>
+						<span class="city-name">{diff.label}</span>
+						<span class="city-year">${diff.funds.toLocaleString()}</span>
+					</button>
+				{/each}
+			</div>
 
 			<h3>Scenarios</h3>
 			<div class="city-grid">
@@ -128,9 +142,18 @@
 		margin-top: 0.5rem;
 	}
 
-	.random-button {
-		width: 100%;
-		padding: 0.5rem 0.75rem;
+	.difficulty-grid {
+		display: grid;
+		grid-template-columns: 1fr 1fr 1fr;
+		gap: 0.4rem;
+	}
+
+	.difficulty-button {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.1rem;
+		padding: 0.5rem 0.4rem;
 		font-weight: 700;
 	}
 
