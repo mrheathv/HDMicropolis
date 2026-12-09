@@ -201,10 +201,6 @@
 		>
 			History…
 		</button>
-
-		{#if toolState.lastToolFeedback}
-			<div class="status-feedback">{toolState.lastToolFeedback}</div>
-		{/if}
 	</div>
 
 	{#each GAME_TOOL_GROUPS as group (group.id)}
@@ -481,15 +477,6 @@
 		box-shadow:
 			inset 1px 1px 0 var(--mp-highlight),
 			inset -1px -1px 0 var(--mp-dark-shadow);
-	}
-
-	.status-feedback {
-		padding-top: 0.25rem;
-		border-top: 2px solid var(--mp-shadow);
-		box-shadow: inset 0 1px 0 var(--mp-face-light);
-		font-size: 0.5rem;
-		font-weight: 700;
-		color: var(--mp-warn-text);
 	}
 
 	.tool-group-label {

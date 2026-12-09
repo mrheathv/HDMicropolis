@@ -6,9 +6,10 @@
 	const DEFAULT_MESSAGE = 'Welcome to Micropolis.';
 
 	const displayText = $derived(
-		micropolisReactive.messageIndex >= 0
-			? messageText(micropolisReactive.messageIndex)
-			: DEFAULT_MESSAGE,
+		micropolisReactive.messageCustomText ??
+			(micropolisReactive.messageIndex >= 0
+				? messageText(micropolisReactive.messageIndex)
+				: DEFAULT_MESSAGE),
 	);
 
 	const showCoords = $derived(

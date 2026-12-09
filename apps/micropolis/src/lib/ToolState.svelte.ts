@@ -3,7 +3,6 @@ import { micropolisReactive } from './MicropolisReactive.svelte';
 
 let activeToolId = $state<ToolId>('road');
 let hoverTile = $state<[number, number] | null>(null);
-let lastToolFeedback = $state<string | null>(null);
 let toolRevision = $state(0);
 let hoverRevision = $state(0);
 
@@ -20,7 +19,6 @@ export const toolState = {
 			micropolisReactive.clearZoneStatus();
 		}
 		activeToolId = id;
-		lastToolFeedback = null;
 		toolRevision += 1;
 	},
 	get hoverTile() {
@@ -42,11 +40,5 @@ export const toolState = {
 		if (hoverTile?.[0] === ix && hoverTile?.[1] === iy) return;
 		hoverTile = [ix, iy];
 		hoverRevision += 1;
-	},
-	get lastToolFeedback() {
-		return lastToolFeedback;
-	},
-	setLastToolFeedback(message: string | null) {
-		lastToolFeedback = message;
 	}
 };

@@ -540,11 +540,10 @@
       micropolisReactive.poke.reportToolMessage(MESSAGE_BULLDOZE_AREA_FIRST, tileX, tileY);
     } else if (v === tr.TOOLRESULT_FAILED.value) {
       // No dedicated engine message for a plain failure (toolDown() does
-      // nothing for this case either) -- keep the quieter sidebar hint.
-      toolState.setLastToolFeedback('Cannot build here');
-      return;
+      // nothing for this case either) -- still goes through the same
+      // message bar as everything else, just with local-only text.
+      micropolisReactive.poke.reportToolFailure(tileX, tileY);
     }
-    toolState.setLastToolFeedback(null);
   }
 
   function applyToolAt(tx: number, ty: number): void {

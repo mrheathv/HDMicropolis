@@ -67,6 +67,12 @@ let messageImportant = $state(false);
 /** Bumped on every sendMessage call, even repeats of the same index -- lets consumers
  *  tell "a new occurrence of this message" apart from "still showing the last one". */
 let messageRevision = $state(0);
+/** Overrides messageText(messageIndex) for messages with no real engine
+ *  index -- currently just a plain failed tool placement, which
+ *  Micropolis::toolDown() (tool.cpp) itself has no message for either, so
+ *  there's no MESSAGE_* constant to reuse. Lets that case still show in the
+ *  same message bar as everything else instead of a separate UI element. */
+let messageCustomText = $state<string | null>(null);
 
 let budgetModalRequested = $state(false);
 
@@ -136,12 +142,20 @@ let mapPanHandler = $state<((x: number, y: number) => void) | null>(null);
  * one function means tool-placement feedback shows in the same message bar
  * as everything else, instead of a separate UI element.
  */
-function applyEngineMessage(index: number, x: number, y: number, picture: boolean, important: boolean): void {
+function applyEngineMessage(
+	index: number,
+	x: number,
+	y: number,
+	picture: boolean,
+	important: boolean,
+	customText: string | null = null
+): void {
 	messageIndex = index;
 	messageX = x;
 	messageY = y;
 	messagePicture = picture;
 	messageImportant = important;
+	messageCustomText = customText;
 	messageRevision++;
 
 	// MESSAGE_SCENARIO_WON / MESSAGE_SCENARIO_LOST (see doScenarioScore()
@@ -619,6 +633,15 @@ export const micropolisReactive = {
 		reportToolMessage(index: number, x: number, y: number): void {
 			applyEngineMessage(index, x, y, false, true);
 		},
+		/**
+		 * For a plain failed placement (TOOLRESULT_FAILED) -- toolDown()
+		 * itself has no MESSAGE_* for this case either, so there's no real
+		 * engine index to send. index 0 is an unused sentinel (real engine
+		 * messages start at 1); messageCustomText overrides what's shown.
+		 */
+		reportToolFailure(x: number, y: number): void {
+			applyEngineMessage(0, x, y, false, true, 'Cannot build here');
+		},
 		loadCity(path: string): boolean {
 			const ok = requireMicropolis().loadCity(path);
 			activeScenario = null;
@@ -886,6 +909,9 @@ export const micropolisReactive = {
 	},
 	get messageRevision() {
 		return messageRevision;
+	},
+	get messageCustomText() {
+		return messageCustomText;
 	},
 	get budgetModalRequested() {
 		return budgetModalRequested;
